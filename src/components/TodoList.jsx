@@ -3,6 +3,8 @@ import TodoItem from "./TodoItem.jsx";
 const TodoList = (props) => {
     const {
         tasks = [],
+        onDeleteButtonClick,
+        onTaskCompleteChange,
     } = props
 
     const hasTasks = true
@@ -17,9 +19,9 @@ const TodoList = (props) => {
                 <TodoItem
                     className="todo__item"
                     key={task.id}
-                    id={task.id}
-                    title={task.title}
-                    isDone={task.isDone}
+                    onDeleteTaskButtonClick={onDeleteButtonClick}
+                    onTaskCompleteChange={onTaskCompleteChange}
+                    {...task}
                 />
             ) )}
         </ul>
