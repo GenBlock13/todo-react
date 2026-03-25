@@ -4,6 +4,7 @@ const Field = (props) => {
         id,
         label,
         type = 'text',
+        value,
         onInput,
     } = props
 
@@ -22,6 +23,7 @@ const Field = (props) => {
                 autoComplete="off"
                 type={type}
                 onInput={onInput}
+                value={value}
             />
         </div>
     )
