@@ -1,19 +1,28 @@
-import {useState} from "react";
+import {useState, useEffect} from "react";
 import AddTaskForm from "./AddTaskForm.jsx";
 import SearchTaskForm from "./SearchTaskForm.jsx";
 import TodoInfo from "./TodoInfo.jsx";
 import TodoList from "./TodoList.jsx";
 
 const Todo = () => {
-    const [tasks, setTasks] = useState(
-        [
-            {id: 'task-1', title: 'Купить молоко', isDone: false},
-            {id: 'task-2', title: 'Купить пивасик', isDone: true},
-            {id: 'task-3', title: 'Купить сухарики', isDone: false},
-        ]
-    )
+
+    const [tasks, setTasks] = useState(() => {
+        const savedTasks = localStorage.getItem('tasks')
+
+        if (savedTasks) {
+            return JSON.parse(savedTasks)
+        }
+
+        return [{id: 'task-1', title: 'Купить молоко', isDone: false}, {
+            id: 'task-2',
+            title: 'Купить пивасик',
+            isDone: true
+        }, {id: 'task-3', title: 'Купить сухарики', isDone: false},]
+    })
 
     const [newTaskTitle, setNewTaskTitle] = useState('')
+
+    const [searchQuery, setSearchQuery] = useState('')
 
     const deleteAllTasks = () => {
         console.log('Delete all tasks')
@@ -26,26 +35,18 @@ const Todo = () => {
 
     const deleteTask = (taskId) => {
         console.log(`Delete task Id: ${taskId}`)
-        setTasks(
-            tasks.filter((task) => task.id !== taskId)
-        )
+        setTasks(tasks.filter((task) => task.id !== taskId))
     }
 
     const toggleTaskComplete = (taskId, isDone) => {
         console.log(`Task ${taskId} ${isDone ? 'completed' : 'not completed'}`)
-        setTasks(
-            tasks.map((task) => {
-                if (task.id === taskId) {
-                    return {...task, isDone}
-                }
+        setTasks(tasks.map((task) => {
+            if (task.id === taskId) {
+                return {...task, isDone}
+            }
 
-                return task
-            })
-        )
-    }
-
-    const filterTasks = (query) => {
-        console.log(`Search: ${query}`)
+            return task
+        }))
     }
 
     const addTask = () => {
@@ -59,12 +60,21 @@ const Todo = () => {
 
             setTasks([...tasks, newTask])
             setNewTaskTitle('')
+            setSearchQuery('')
         }
     }
 
+    useEffect(() => {
+        console.log('Save data to storage')
+        localStorage.setItem('tasks', JSON.stringify(tasks))
+    }, [tasks]);
 
-    return (
-        <div className="todo">
+    const clearSearchQUery = searchQuery.trim().toLowerCase()
+    const filteredTasks = clearSearchQUery.length > 0
+        ? tasks.filter(({title}) => title.toLowerCase().includes(clearSearchQUery))
+        : null
+
+    return <div className="todo">
             <h1 className="todo__title">ToDooshka</h1>
             <AddTaskForm
                 addTask={addTask}
@@ -72,7 +82,8 @@ const Todo = () => {
                 setNewTaskTitle={setNewTaskTitle}
             />
             <SearchTaskForm
-                onSearchInput={filterTasks}
+                searchQuery={searchQuery}
+                setSearchQuery={setSearchQuery}
             />
             <TodoInfo
                 total={tasks.length}
@@ -81,11 +92,11 @@ const Todo = () => {
             />
             <TodoList
                 tasks={tasks}
+                filteredTasks={filteredTasks}
                 onDeleteButtonClick={deleteTask}
                 onTaskCompleteChange={toggleTaskComplete}
             />
         </div>
-    )
-}
+    }
 
 export default Todo

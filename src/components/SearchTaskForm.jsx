@@ -2,11 +2,10 @@ import Field from "./Field.jsx";
 
 const SearchTaskForm = (props) => {
     const {
-        onSearchInput,
+        searchQuery, setSearchQuery,
     } = props
 
-    return (
-        <form
+    return (<form
             className="todo__form"
             onSubmit={(event) => event.preventDefault()}
         >
@@ -15,10 +14,10 @@ const SearchTaskForm = (props) => {
                 label={"Search task"}
                 id={"search-task"}
                 type={"search"}
-                onInput={(event) => onSearchInput(event.target.value)}
+                value={searchQuery}
+                onInput={(event) => setSearchQuery(event.target.value)}
             />
-        </form>
-    )
+        </form>)
 }
 
 export default SearchTaskForm
