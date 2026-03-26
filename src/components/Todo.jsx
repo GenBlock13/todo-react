@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useRef} from "react";
 import AddTaskForm from "./AddTaskForm.jsx";
 import SearchTaskForm from "./SearchTaskForm.jsx";
 import TodoInfo from "./TodoInfo.jsx";
@@ -21,6 +21,8 @@ const Todo = () => {
     })
 
     const [newTaskTitle, setNewTaskTitle] = useState('')
+
+    const newTaskInputRef = useRef(null)
 
     const [searchQuery, setSearchQuery] = useState('')
 
@@ -80,6 +82,7 @@ const Todo = () => {
                 addTask={addTask}
                 newTaskTitle={newTaskTitle}
                 setNewTaskTitle={setNewTaskTitle}
+                newTaskInputRef={newTaskInputRef}
             />
             <SearchTaskForm
                 searchQuery={searchQuery}
