@@ -89,7 +89,7 @@ const Todo = () => {
 
     const doneTasks = useMemo(
         () => {
-            tasks.filter(({ isDone }) => isDone).length
+            return tasks.filter(({ isDone }) => isDone).length
         }, [tasks]
     )
 
