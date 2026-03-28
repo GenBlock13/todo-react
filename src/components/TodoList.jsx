@@ -1,3 +1,4 @@
+import {memo} from "react";
 import TodoItem from "./TodoItem.jsx";
 
 const TodoList = (props) => {
@@ -33,4 +34,4 @@ const TodoList = (props) => {
         </ul>)
 }
 
-export default TodoList
+export default memo(TodoList)

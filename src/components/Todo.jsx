@@ -1,4 +1,4 @@
-import {useState, useEffect, useRef} from "react";
+import {useState, useEffect, useRef, useCallback, useMemo} from "react";
 import AddTaskForm from "./AddTaskForm.jsx";
 import SearchTaskForm from "./SearchTaskForm.jsx";
 import TodoInfo from "./TodoInfo.jsx";
@@ -6,7 +6,6 @@ import TodoList from "./TodoList.jsx";
 import Button from "./Button.jsx";
 
 const Todo = () => {
-
     const [tasks, setTasks] = useState(() => {
         const savedTasks = localStorage.getItem('tasks')
 
@@ -15,9 +14,7 @@ const Todo = () => {
         }
 
         return [{id: 'task-1', title: 'Купить молоко', isDone: false}, {
-            id: 'task-2',
-            title: 'Купить пивасик',
-            isDone: true
+            id: 'task-2', title: 'Купить пивасик', isDone: true
         }, {id: 'task-3', title: 'Купить сухарики', isDone: false},]
     })
 
@@ -30,46 +27,45 @@ const Todo = () => {
     const firstIncompleteTaskRef = useRef(null)
     const firstIncompleteTaskId = tasks.find(({isDone}) => !isDone)?.id
 
-    const deleteAllTasks = () => {
-        console.log('Delete all tasks')
+    const deleteAllTasks = useCallback(() => {
         const isConfirmed = confirm('Are you sure?')
 
         if (isConfirmed) {
             setTasks([])
         }
-    }
+    }, [])
 
-    const deleteTask = (taskId) => {
-        console.log(`Delete task Id: ${taskId}`)
+    const deleteTask = useCallback((taskId) => {
         setTasks(tasks.filter((task) => task.id !== taskId))
-    }
+    }, [tasks])
 
-    const toggleTaskComplete = (taskId, isDone) => {
-        console.log(`Task ${taskId} ${isDone ? 'completed' : 'not completed'}`)
-        setTasks(tasks.map((task) => {
-            if (task.id === taskId) {
-                return {...task, isDone}
+    const toggleTaskComplete = useCallback(
+        (taskId, isDone) => {
+            console.log(`Task ${taskId} ${isDone ? 'completed' : 'not completed'}`)
+            setTasks(tasks.map((task) => {
+                if (task.id === taskId) {
+                    return {...task, isDone}
+                }
+
+                return task
+            }))
+        }, [tasks]
+    )
+
+    const addTask = useCallback(
+        () => {
+            if (newTaskTitle.trim().length > 0) {
+                const newTask = {
+                    id: crypto?.randomUUID() ?? Date.now().toString(), title: newTaskTitle, isDone: false,
+                }
+
+                setTasks((prevTasks) => [...prevTasks, newTask])
+                setNewTaskTitle('')
+                setSearchQuery('')
+                newTaskInputRef.current.focus()
             }
-
-            return task
-        }))
-    }
-
-    const addTask = () => {
-        console.log(`Task have been added!`)
-        if (newTaskTitle.trim().length > 0) {
-            const newTask = {
-                id: crypto?.randomUUID() ?? Date.now().toString(),
-                title: newTaskTitle,
-                isDone: false,
-            }
-
-            setTasks([...tasks, newTask])
-            setNewTaskTitle('')
-            setSearchQuery('')
-            newTaskInputRef.current.focus()
-        }
-    }
+        }, [newTaskTitle]
+    )
 
     useEffect(() => {
         console.log('Save data to storage')
@@ -81,41 +77,52 @@ const Todo = () => {
     }, []);
 
 
-    const clearSearchQUery = searchQuery.trim().toLowerCase()
-    const filteredTasks = clearSearchQUery.length > 0
-        ? tasks.filter(({title}) => title.toLowerCase().includes(clearSearchQUery))
-        : null
+
+    const filteredTasks = useMemo(
+        () => {
+            const clearSearchQUery = searchQuery.trim().toLowerCase()
+            return clearSearchQUery.length > 0
+                ? tasks.filter(({title}) => title.toLowerCase().includes(clearSearchQUery))
+                : null
+        },[searchQuery, tasks]
+    )
+
+    const doneTasks = useMemo(
+        () => {
+            tasks.filter(({ isDone }) => isDone).length
+        }, [tasks]
+    )
 
     return <div className="todo">
-            <h1 className="todo__title">ToDooshka</h1>
-            <AddTaskForm
-                addTask={addTask}
-                newTaskTitle={newTaskTitle}
-                setNewTaskTitle={setNewTaskTitle}
-                newTaskInputRef={newTaskInputRef}
-            />
-            <SearchTaskForm
-                searchQuery={searchQuery}
-                setSearchQuery={setSearchQuery}
-            />
-            <TodoInfo
-                total={tasks.length}
-                done={tasks.filter(({isDone}) => isDone).length}
-                onDeleteAllButtonClick={deleteAllTasks}
-            />
-            <Button onClick={() => firstIncompleteTaskRef.current?.scrollIntoView({behavior: 'smooth'})}>
-                Show incomplete task
-            </Button>
+        <h1 className="todo__title">ToDooshka</h1>
+        <AddTaskForm
+            addTask={addTask}
+            newTaskTitle={newTaskTitle}
+            setNewTaskTitle={setNewTaskTitle}
+            newTaskInputRef={newTaskInputRef}
+        />
+        <SearchTaskForm
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+        />
+        <TodoInfo
+            total={tasks.length}
+            done={doneTasks}
+            onDeleteAllButtonClick={deleteAllTasks}
+        />
+        <Button onClick={() => firstIncompleteTaskRef.current?.scrollIntoView({behavior: 'smooth'})}>
+            Show incomplete task
+        </Button>
 
-            <TodoList
-                tasks={tasks}
-                filteredTasks={filteredTasks}
-                firstIncompleteTaskRef={firstIncompleteTaskRef}
-                firstIncompleteTaskId={firstIncompleteTaskId}
-                onDeleteButtonClick={deleteTask}
-                onTaskCompleteChange={toggleTaskComplete}
-            />
-        </div>
-    }
+        <TodoList
+            tasks={tasks}
+            filteredTasks={filteredTasks}
+            firstIncompleteTaskRef={firstIncompleteTaskRef}
+            firstIncompleteTaskId={firstIncompleteTaskId}
+            onDeleteButtonClick={deleteTask}
+            onTaskCompleteChange={toggleTaskComplete}
+        />
+    </div>
+}
 
 export default Todo
