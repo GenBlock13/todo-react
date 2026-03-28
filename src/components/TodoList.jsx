@@ -2,7 +2,12 @@ import TodoItem from "./TodoItem.jsx";
 
 const TodoList = (props) => {
     const {
-        tasks = [], filteredTasks: filteredTasks, onDeleteButtonClick, onTaskCompleteChange,
+        tasks = [],
+        filteredTasks: filteredTasks,
+        onDeleteButtonClick,
+        onTaskCompleteChange,
+        firstIncompleteTaskRef,
+        firstIncompleteTaskId,
     } = props
 
     const hasTasks = tasks.length > 0
@@ -20,6 +25,7 @@ const TodoList = (props) => {
             {(filteredTasks ?? tasks).map((task) => (<TodoItem
                     className="todo__item"
                     key={task.id}
+                    ref={task.id === firstIncompleteTaskId ? firstIncompleteTaskRef : null}
                     onDeleteTaskButtonClick={onDeleteButtonClick}
                     onTaskCompleteChange={onTaskCompleteChange}
                     {...task}

@@ -3,6 +3,7 @@ import AddTaskForm from "./AddTaskForm.jsx";
 import SearchTaskForm from "./SearchTaskForm.jsx";
 import TodoInfo from "./TodoInfo.jsx";
 import TodoList from "./TodoList.jsx";
+import Button from "./Button.jsx";
 
 const Todo = () => {
 
@@ -22,9 +23,12 @@ const Todo = () => {
 
     const [newTaskTitle, setNewTaskTitle] = useState('')
 
+    const [searchQuery, setSearchQuery] = useState('')
+
     const newTaskInputRef = useRef(null)
 
-    const [searchQuery, setSearchQuery] = useState('')
+    const firstIncompleteTaskRef = useRef(null)
+    const firstIncompleteTaskId = tasks.find(({isDone}) => !isDone)?.id
 
     const deleteAllTasks = () => {
         console.log('Delete all tasks')
@@ -63,6 +67,7 @@ const Todo = () => {
             setTasks([...tasks, newTask])
             setNewTaskTitle('')
             setSearchQuery('')
+            newTaskInputRef.current.focus()
         }
     }
 
@@ -70,6 +75,11 @@ const Todo = () => {
         console.log('Save data to storage')
         localStorage.setItem('tasks', JSON.stringify(tasks))
     }, [tasks]);
+
+    useEffect(() => {
+        newTaskInputRef.current.focus()
+    }, []);
+
 
     const clearSearchQUery = searchQuery.trim().toLowerCase()
     const filteredTasks = clearSearchQUery.length > 0
@@ -93,9 +103,15 @@ const Todo = () => {
                 done={tasks.filter(({isDone}) => isDone).length}
                 onDeleteAllButtonClick={deleteAllTasks}
             />
+            <Button onClick={() => firstIncompleteTaskRef.current?.scrollIntoView({behavior: 'smooth'})}>
+                Show incomplete task
+            </Button>
+
             <TodoList
                 tasks={tasks}
                 filteredTasks={filteredTasks}
+                firstIncompleteTaskRef={firstIncompleteTaskRef}
+                firstIncompleteTaskId={firstIncompleteTaskId}
                 onDeleteButtonClick={deleteTask}
                 onTaskCompleteChange={toggleTaskComplete}
             />
