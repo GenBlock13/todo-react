@@ -9,6 +9,11 @@ const tasksAPI = {
         return fetch(URL).then((response) => response.json())
     },
 
+    getById: (id) => {
+        return fetch(`${URL}/${id}`)
+            .then((response) => response.json())
+    },
+
     add: (task) => {
         return fetch(URL, {
             method: 'POST',
@@ -19,16 +24,13 @@ const tasksAPI = {
     },
 
     delete: (id) => {
-        return fetch(`${URL}/${id}`, {
-            method: 'DELETE',
-        })
+        return fetch(`${URL}/${id}`, { method: 'DELETE' })
     },
 
     deleteAll: (tasks) => {
         return Promise.all(
-            tasks.map(({id}) => {
-                tasksAPI.delete(id)
-            })
+            tasks.map(({ id }) => tasksAPI.delete(id)
+            )
         )
     },
 
@@ -36,7 +38,7 @@ const tasksAPI = {
         return fetch(`${URL}/${id}`, {
             method: 'PATCH',
             headers,
-            body: JSON.stringify({isDone})
+            body: JSON.stringify({ isDone })
         })
     },
 

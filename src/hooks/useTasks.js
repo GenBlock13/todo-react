@@ -8,14 +8,9 @@ import {
 import tasksAPI from "../api/tasksAPI.js";
 
 const useTasks = () => {
-
-
     const [tasks, setTasks] = useState([])
-
     const [newTaskTitle, setNewTaskTitle] = useState('')
-
     const [searchQuery, setSearchQuery] = useState('')
-
     const newTaskInputRef = useRef(null)
 
     const deleteAllTasks = useCallback(() => {
@@ -29,24 +24,22 @@ const useTasks = () => {
 
     const deleteTask = useCallback((taskId) => {
         tasksAPI.delete(taskId).then(() => {
-                setTasks(tasks.filter((task) => task.id !== taskId))
-            })
+            setTasks(tasks.filter((task) => task.id !== taskId))
+        })
     }, [tasks])
 
-    const toggleTaskComplete = useCallback(
-        (taskId, isDone) => {
-            console.log(`Task ${taskId} ${isDone ? 'completed' : 'not completed'}`)
-
-            tasksAPI.toggleComplete(taskId, isDone).then(
-                    setTasks(tasks.map((task) => {
+    const toggleTaskComplete = useCallback((taskId, isDone) => {
+        tasksAPI.toggleComplete(taskId, isDone)
+            .then(() => {
+                setTasks(tasks.map((task) => {
                         if (task.id === taskId) {
                             return {...task, isDone}
                         }
                         return task
-                    }))
+                    })
                 )
-        }, [tasks]
-    )
+            })
+    }, [tasks])
 
     const addTask = useCallback((title) => {
             const newTask = {
@@ -70,8 +63,7 @@ const useTasks = () => {
     }, []);
 
 
-    const filteredTasks = useMemo(
-        () => {
+    const filteredTasks = useMemo(() => {
             const clearSearchQuery = searchQuery.trim().toLowerCase()
             return clearSearchQuery.length > 0
                 ? tasks.filter(({title}) => title.toLowerCase().includes(clearSearchQuery))

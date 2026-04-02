@@ -1,6 +1,1 @@
-{
-  tasks: [{id: 'task-1', title: 'Купить молоко', isDone: false},
-    {id: 'task-2', title: 'Купить пивасик', isDone: true},
-    {id: 'task-3', title: 'Купить сухарики', isDone: false},
-    {id: 'task-4', title: 'Купить селедку', isDone: false},]
-}
+{tasks:[{title:'1',isDone:false,id:'_huWTIi-BbY'},{title:'2',isDone:false,id:'xjgNIBNUkVo'},{title:'3',isDone:false,id:'ZBgZolOy4XQ'},{title:'4',isDone:true,id:'HNfcoOa_4KM'},{title:'5',isDone:true,id:'ki7gZ-o7Npk'},{title:'6',isDone:true,id:'k5fHkLQOG5g'},{title:'7',isDone:true,id:'nlo0btO-e6c'}],$schema:'./node_modules/json-server/schema.json'}
