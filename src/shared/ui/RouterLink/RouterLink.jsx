@@ -9,7 +9,7 @@ const RouterLink = (props) => {
 
     const handleClick = (event) => {
         event.preventDefault()
-        window.history.pushState({}, '', to)
+        window.history.pushState({}, '', `${BASE_URL}${to}`)
         window.dispatchEvent(new PopStateEvent('popstate'))
     }
 
