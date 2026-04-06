@@ -1,4 +1,4 @@
-import {BASE_URL} from "@/shared/constants/index.js";
+import {BASE_URL} from "@/shared/constants";
 
 const RouterLink = (props) => {
     const {
@@ -9,7 +9,7 @@ const RouterLink = (props) => {
 
     const handleClick = (event) => {
         event.preventDefault()
-        window.history.pushState({}, '', `${BASE_URL}${to}`)
+        window.history.pushState({}, '', to)
         window.dispatchEvent(new PopStateEvent('popstate'))
     }
 
